@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory Comparison Lab | Cambridge 9618</title>
+<style>
+:root{--navy:#172944;--blue:#426bd5;--teal:#109b83;--gold:#e9a52b;--red:#d6535b;--ink:#1e2b40;--muted:#68758a;--bg:#f3f6fb;--line:#dce3ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#172944,#31558f);color:#fff;padding:24px 18px}.wrap{max-width:1120px;margin:auto;padding:0 16px}
+h1{font-size:clamp(24px,4vw,34px);margin:0}header p{margin:4px 0;color:#dce6f5}.tag{display:inline-block;border:1px solid #ffffff66;border-radius:20px;padding:3px 10px;font-size:12px;margin-top:8px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}button,select{font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:white;color:var(--ink);cursor:pointer}button{font-weight:650}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9bb5ff;outline-offset:2px}nav button.active{background:#e8efff;border-color:#9bb1ef;color:#244a9b}
+.panel{display:none}.panel.active{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #2639560b}
+h2{font-size:22px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}.muted{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mem{border:1px solid var(--line);border-radius:13px;padding:14px;background:#fbfcff}.mem.selected{border:2px solid var(--blue);background:#f3f6ff}
+.badge{font-size:12px;padding:3px 8px;border-radius:20px;background:#edf1fa;color:#43516b;display:inline-block}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.pill{padding:6px 10px;border-radius:9px;background:#eef2f8;font-size:13px}
+.diagram{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:#f6f8fc;padding:13px;border-radius:10px;margin:10px 0}
+.node{border:2px solid #8ba1d1;background:#fff;border-radius:10px;padding:12px;text-align:center;min-width:90px;font-weight:700}.arrow{font-size:22px;color:#617595}
+.btnprimary{background:var(--blue);border-color:var(--blue);color:white}.btngreen{background:var(--teal);border-color:var(--teal);color:white}.btngold{background:var(--gold);border-color:var(--gold);color:#302000}
+.callout{background:#eef4ff;border-left:4px solid var(--blue);padding:12px;border-radius:8px;margin:10px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}th,td{padding:9px;border:1px solid var(--line);text-align:left}th{background:#f0f3fa}
+.question{border:1px solid var(--line);border-radius:12px;padding:13px;margin:12px 0}.question p{font-weight:650;margin:0 0 8px}.question label{display:block;padding:4px 0;cursor:pointer}.feedback{font-size:14px;font-weight:650;margin-top:7px}.good{color:#07814e}.bad{color:#bd333e}
+.progress{height:8px;background:#e7ebf3;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:var(--teal);width:0}
+.stat{background:#f2f5fa;border-radius:10px;padding:10px;min-width:110px}.stat strong{display:block;font-size:20px}
+.small{font-size:13px;color:var(--muted)}
+@media(max-width:760px){.grid,.three{grid-template-columns:1fr}.card{padding:14px}}
+@media print{nav,button{display:none!important}.panel{display:block!important}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>MEMORY COMPARISON LAB</h1><p>Cambridge International AS & A Level Computer Science 9618 · Chapter 3: Hardware</p><span class="tag">Interactive memory experiments · Offline HTML</span></div></header>
+<main class="wrap">
+<nav><button class="active" data-tab="types">1. RAM & ROM</button><button data-tab="sramdram">2. SRAM & DRAM Lab</button><button data-tab="romtypes">3. ROM Types Lab</button><button data-tab="choose">4. Choose the Memory</button><button data-tab="quiz">5. Exam Practice</button></nav>
+
+<section class="panel active" id="types">
+<div class="card">
+<h2>Experiment 1: RAM or ROM?</h2><p class="muted">Switch the computer power off and observe which memory keeps its contents. Select a memory to explore its role.</p>
+<div class="grid">
+<div class="mem"><h3>RAM <span class="badge">Volatile</span></h3><div class="diagram"><div class="node">Working data<br><strong id="ramData">1010</strong></div></div><p>Stores programs and data currently being used by the CPU. It can be read from and written to.</p><button class="btnprimary" onclick="writeMemory('ram')">Write new data</button></div>
+<div class="mem"><h3>ROM <span class="badge">Non-volatile</span></h3><div class="diagram"><div class="node">Start-up instructions<br><strong id="romData">BOOT</strong></div></div><p>Stores instructions needed to start or initialise a computer. It retains its contents without power.</p><button onclick="writeMemory('rom')">Try to change data</button></div>
+</div>
+<div class="callout"><strong>Power experiment:</strong> Click Switch power off. RAM loses its stored data, while ROM retains its contents. Switch power on to continue.</div>
+<div class="row"><span class="badge" id="powerState">Power ON</span><button class="btngold" onclick="powerToggle()">Switch power off</button><button onclick="resetPower()">Reset</button><span id="powerFeedback" class="small"></span></div>
+</div>
+<div class="card"><h2>Key comparison</h2>
+<table><tr><th>Feature</th><th>RAM</th><th>ROM</th></tr><tr><td>Volatility</td><td>Volatile</td><td>Non-volatile</td></tr><tr><td>Data retention without power</td><td>Data is lost</td><td>Data is retained</td></tr><tr><td>Typical purpose</td><td>Current programs and data</td><td>Start-up / firmware instructions</td></tr><tr><td>Access</td><td>Read and write</td><td>Primarily read during normal operation</td></tr></table>
+</div>
+</section>
+
+<section class="panel" id="sramdram">
+<div class="card"><h2>Experiment 2: SRAM vs DRAM</h2><p class="muted">Explore how each type stores a bit. This is a simplified model of a memory cell, not a transistor-level circuit simulation.</p>
+<div class="grid">
+<div class="mem"><h3>SRAM <span class="badge">Flip-flop circuit</span></h3><div class="diagram"><div class="node">Feedback<br>circuit</div><span class="arrow">↔</span><div class="node">Stored bit<br><strong id="sramBit">0</strong></div></div><p>Feedback maintains the stored state while power is supplied. No regular refresh is required.</p><div class="row"><button class="btnprimary" onclick="setBit('sram',1)">Write 1</button><button onclick="setBit('sram',0)">Write 0</button><button onclick="sramPower()">Power off/on</button></div><p class="small" id="sramMsg">Powered · State retained</p></div>
+<div class="mem"><h3>DRAM <span class="badge">Capacitor + transistor</span></h3><div class="diagram"><div class="node">Transistor<br><small>access control</small></div><span class="arrow">→</span><div class="node">Capacitor<br><strong id="charge">0%</strong></div></div><p>Stores a bit as electrical charge in a capacitor. Charge gradually leaks away and must be refreshed.</p><div class="row"><button class="btnprimary" onclick="setBit('dram',1)">Write 1</button><button onclick="setBit('dram',0)">Write 0</button><button class="btngold" onclick="refresh()">Refresh</button><button onclick="dramPower()">Power off/on</button></div><p class="small" id="dramMsg">Powered · Ready</p></div>
+</div>
+<div class="row" style="margin-top:12px"><label for="leak">Charge leakage speed</label><input id="leak" type="range" min="1" max="10" value="4"><button class="btngold" onclick="startLeak()">Start leakage</button><button onclick="stopLeak()">Pause</button><button onclick="resetCells()">Reset cells</button></div>
+<div class="row" style="margin-top:12px"><div class="stat">DRAM charge<strong id="pct">0%</strong></div><div class="stat">SRAM data<strong id="sramRead">0</strong></div><div class="stat">DRAM data<strong id="dramRead">0</strong></div></div>
+<div class="callout"><strong>Remember:</strong> Both SRAM and DRAM are volatile. “Static” does not mean SRAM keeps data when power is off.</div>
+</div>
+<div class="card"><h2>SRAM vs DRAM comparison</h2><table><tr><th>Feature</th><th>SRAM</th><th>DRAM</th></tr><tr><td>Stores bits using</td><td>Flip-flop circuits</td><td>Capacitors and transistors</td></tr><tr><td>Refreshing</td><td>No regular refresh</td><td>Periodic refresh required</td></tr><tr><td>Speed</td><td>Faster</td><td>Slower</td></tr><tr><td>Cost per bit</td><td>More expensive</td><td>Cheaper</td></tr><tr><td>Density</td><td>Lower</td><td>Higher</td></tr><tr><td>Common use</td><td>CPU cache</td><td>Main memory</td></tr></table></div>
+</section>
+
+<section class="panel" id="romtypes">
+<div class="card"><h2>Experiment 3: PROM, EPROM and EEPROM</h2><p class="muted">Choose a ROM type and test how its stored program can be changed.</p>
+<div class="grid three">
+<div class="mem" id="promCard"><h3>PROM</h3><span class="badge">Program once</span><p>Can be programmed once after manufacture. It cannot be erased and reprogrammed.</p><button onclick="selectRom('PROM')">Select PROM</button></div>
+<div class="mem" id="epromCard"><h3>EPROM</h3><span class="badge">UV light</span><p>Can be erased using ultraviolet light, usually erasing the whole chip, then programmed again.</p><button onclick="selectRom('EPROM')">Select EPROM</button></div>
+<div class="mem" id="eepromCard"><h3>EEPROM</h3><span class="badge">Electrical erase</span><p>Can be erased and rewritten electrically without removing the chip from the circuit.</p><button onclick="selectRom('EEPROM')">Select EEPROM</button></div>
+</div>
+<div class="callout"><strong>Selected memory:</strong> <span id="romChoice">PROM</span> · Stored program: <strong id="romProgram">PROGRAM A</strong></div>
+<div class="row"><button class="btnprimary" onclick="programRom()">Try to write PROGRAM B</button><button class="btngold" onclick="eraseRom()">Try erase / reprogram</button><button onclick="resetRom()">Reset chip</button></div>
+<p id="romFeedback" class="small">PROM can be programmed once. Try changing its contents.</p>
+</div>
+<div class="card"><h2>ROM types at a glance</h2><table><tr><th>Type</th><th>How it is programmed / erased</th></tr><tr><td>PROM</td><td>Programmed once; cannot be erased.</td></tr><tr><td>EPROM</td><td>Erased using ultraviolet light; can then be reprogrammed.</td></tr><tr><td>EEPROM</td><td>Erased and rewritten electrically.</td></tr></table></div>
+</section>
+
+<section class="panel" id="choose">
+<div class="card"><h2>Experiment 4: Choose the right memory</h2><p class="muted">Read each real-world requirement and choose the most suitable memory type. Think about volatility, speed, cost, density and how it is erased.</p>
+<div id="scenario"></div><div class="row"><button class="btnprimary" onclick="nextScenario()">Next scenario</button><button onclick="resetScenario()">Restart</button></div>
+<div class="row" style="margin-top:12px"><div class="stat">Correct<strong id="scScore">0</strong></div><div class="stat">Attempted<strong id="scTry">0</strong></div></div>
+</div>
+</section>
+
+<section class="panel" id="quiz">
+<div class="card"><h2>Cambridge-style knowledge check</h2><p class="muted">Select one answer for each question and mark your work.</p><div id="questions"></div><button class="btnprimary" onclick="markQuiz()">Mark my answers</button> <button onclick="resetQuiz()">Try again</button><div id="quizResult" class="callout" style="display:none"></div></div>
+<div class="card"><h2>Written exam practice</h2><p><strong>1. Explain why SRAM is commonly used for cache memory, while DRAM is commonly used for main memory. (6 marks)</strong></p><textarea id="answer" rows="5" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit" placeholder="SRAM is used for cache because..."></textarea><div class="row"><button class="btnprimary" onclick="document.getElementById('model').style.display='block'">Show model answer</button><button onclick="document.getElementById('answer').value='';document.getElementById('model').style.display='none'">Clear</button></div><div id="model" class="callout" style="display:none"><strong>Model answer:</strong> SRAM is faster than DRAM and does not require regular refreshing, so it is suitable for CPU cache where very fast access is needed. However, SRAM is more expensive per bit and has a lower storage density. DRAM is cheaper per bit and has a higher storage density, so it can provide a larger main memory at lower cost. DRAM is slower and requires periodic refreshing because charge leaks from its capacitors.</div></div>
+</section>
+<footer class="small" style="padding:8px 4px 30px">Teaching model aligned to the memory concepts in AS Level Computer Science 9618 Chapter 3. Simplified simulations are intended to support conceptual understanding; use the current Cambridge syllabus and course materials for final exam preparation.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
+// RAM ROM power model
+let powered=true,ram='1010',rom='BOOT';
+function renderPower(){$('ramData').textContent=powered?ram:'DATA LOST';$('romData').textContent=rom;$('powerState').textContent=powered?'Power ON':'Power OFF';$('powerState').style.background=powered?'#e3f6ed':'#ffe8e8';$('powerFeedback').textContent=powered?'RAM and ROM are available.':'RAM data is lost; ROM contents remain.'}
+function powerToggle(){powered=!powered;if(!powered)ram='—';else ram='0000';renderPower();$('powerFeedback').textContent=powered?'Power restored. RAM starts with new/empty working data.':'RAM loses its contents because it is volatile. ROM retains BOOT.'}
+function resetPower(){powered=true;ram='1010';rom='BOOT';renderPower()}
+function writeMemory(t){if(!powered){$('powerFeedback').textContent='Switch power on first.';return}if(t==='ram'){ram='1101';renderPower();$('powerFeedback').textContent='RAM can be read from and written to.'}else $('powerFeedback').textContent='In this simplified model, ROM is not changed during normal operation.'}
+renderPower();
+// SRAM DRAM
+let cells={sram:{v:0,on:true},dram:{v:0,on:true,c:0}},leakTimer=null;
+function renderCells(){$('sramBit').textContent=cells.sram.on?cells.sram.v:'—';$('sramMsg').textContent=cells.sram.on?'Powered · Feedback maintains state':'Power off · Data lost (volatile)';$('charge').textContent=cells.dram.on?Math.round(cells.dram.c)+'%':'—';$('dramMsg').textContent=!cells.dram.on?'Power off · Data lost':cells.dram.c>=25||cells.dram.v===0?'Powered · Data readable':'Charge low · Data unreliable';$('pct').textContent=cells.dram.on?Math.round(cells.dram.c)+'%':'—';$('sramRead').textContent=cells.sram.on?cells.sram.v:'Lost';$('dramRead').textContent=!cells.dram.on?'Lost':(cells.dram.v===0||cells.dram.c>=25?cells.dram.v:'?')}
+function setBit(t,v){if(!cells[t].on){alert('Switch power on first.');return}cells[t].v=v;if(t==='dram')cells.dram.c=v?100:0;renderCells()}
+function refresh(){if(!cells.dram.on){alert('Switch power on first.');return}cells.dram.c=cells.dram.v?100:0;renderCells()}
+function sramPower(){cells.sram.on=!cells.sram.on;if(!cells.sram.on)cells.sram.v=0;renderCells()}
+function dramPower(){cells.dram.on=!cells.dram.on;if(!cells.dram.on){cells.dram.v=0;cells.dram.c=0}renderCells()}
+function startLeak(){if(leakTimer)return;if(!cells.dram.on){alert('Switch DRAM power on first.');return}leakTimer=setInterval(()=>{cells.dram.c=Math.max(0,cells.dram.c-(+$('leak').value)*.8);renderCells();if(cells.dram.c===0)stopLeak()},500)}
+function stopLeak(){if(leakTimer){clearInterval(leakTimer);leakTimer=null}}
+function resetCells(){stopLeak();cells={sram:{v:0,on:true},dram:{v:0,on:true,c:0}};renderCells()}
+renderCells();
+// ROM programming
+let romType='PROM',romValue='PROGRAM A';
+function selectRom(t){romType=t;['PROM','EPROM','EEPROM'].forEach(x=>$(x.toLowerCase()+'Card').classList.toggle('selected',x===t));$('romChoice').textContent=t;romValue='PROGRAM A';$('romProgram').textContent=romValue;$('romFeedback').textContent=t+' selected. Try to write or erase the stored program.'}
+function programRom(){if(romType==='PROM')$('romFeedback').textContent='Not possible: PROM can only be programmed once.';else $('romFeedback').textContent='First erase the existing program using '+(romType==='EPROM'?'ultraviolet light':'an electrical erase operation')+'.'}
+function eraseRom(){if(romType==='PROM'){$('romFeedback').textContent='PROM cannot be erased or reprogrammed.';return}romValue='EMPTY';$('romProgram').textContent=romValue;$('romFeedback').textContent=romType==='EPROM'?'Chip erased by ultraviolet light. It can now be programmed again.':'Memory erased electrically. It can now be rewritten.'}
+function resetRom(){romValue='PROGRAM A';$('romProgram').textContent=romValue;$('romFeedback').textContent='Chip reset for the next experiment.'}
+selectRom('PROM');
+// Scenarios
+const scenarios=[
+{q:'A CPU needs a very fast memory for frequently used instructions and data.',opts:['SRAM','DRAM','EPROM'],a:'SRAM',why:'SRAM is faster and is commonly used for CPU cache.'},
+{q:'A computer needs a large main memory with a low cost per bit.',opts:['SRAM','DRAM','PROM'],a:'DRAM',why:'DRAM is cheaper per bit and has higher storage density, so it is suitable for main memory.'},
+{q:'A memory must retain its contents when the power is switched off.',opts:['RAM','ROM','SRAM only'],a:'ROM',why:'ROM is non-volatile and retains data without power. SRAM is volatile.'},
+{q:'A blank chip needs to be programmed once and never erased.',opts:['EEPROM','EPROM','PROM'],a:'PROM',why:'PROM is programmable once and cannot be erased.'},
+{q:'A chip must be erased using ultraviolet light before it is programmed again.',opts:['EPROM','PROM','DRAM'],a:'EPROM',why:'EPROM is erased using ultraviolet light, usually erasing the whole chip.'},
+{q:'A memory chip must be erased and rewritten electrically.',opts:['EEPROM','PROM','SRAM'],a:'EEPROM',why:'EEPROM is electrically erasable and rewritable.'}
+];let si=0,ss=0,st=0;
+function drawScenario(){let s=scenarios[si];$('scenario').innerHTML=`<div class="question"><span class="badge">Scenario ${si+1} of ${scenarios.length}</span><p style="margin-top:9px">${s.q}</p><div class="row">${s.opts.map(o=>`<button onclick="answerScenario('${o.replace(/'/g,"\\'")}')">${o}</button>`).join('')}</div><div id="scenarioFeedback" class="feedback"></div></div>`}
+function answerScenario(a){let f=$('scenarioFeedback');if(f.dataset.done)return;st++;let s=scenarios[si];if(a===s.a){ss++;f.innerHTML='<span class="good">Correct. </span>'+s.why}else f.innerHTML='<span class="bad">Not quite. Correct answer: '+s.a+'. </span>'+s.why;f.dataset.done='1';$('scScore').textContent=ss;$('scTry').textContent=st}
+function nextScenario(){si=(si+1)%scenarios.length;drawScenario()}
+function resetScenario(){si=ss=st=0;$('scScore').textContent='0';$('scTry').textContent='0';drawScenario()}
+drawScenario();
+// Quiz
+const qs=[
+{q:'Which statement about RAM is correct?',o:['It is non-volatile','It stores data and programs currently in use','It can only be programmed once'],a:1,e:'RAM holds data and programs currently being used and is volatile.'},
+{q:'Which memory is commonly used for CPU cache?',o:['SRAM','DRAM','EPROM'],a:0,e:'SRAM is faster and is commonly used for CPU cache.'},
+{q:'Why does DRAM need refreshing?',o:['Its capacitors gradually lose charge','Its magnetic fields fade','Its flip-flop circuits reset'],a:0,e:'Charge leaks from DRAM capacitors over time, so the data must be refreshed.'},
+{q:'Which memory is erased using ultraviolet light?',o:['PROM','EPROM','EEPROM'],a:1,e:'EPROM is erased using ultraviolet light.'},
+{q:'Which memory can be erased electrically?',o:['PROM','EPROM','EEPROM'],a:2,e:'EEPROM can be erased and rewritten electrically.'},
+{q:'Which statement is true about SRAM and DRAM?',o:['Both are non-volatile','Only DRAM is volatile','Both are volatile'],a:2,e:'Both SRAM and DRAM lose their data when power is removed.'}
+];
+function renderQuiz(){$('questions').innerHTML=qs.map((q,i)=>`<div class="question"><p>${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${String.fromCharCode(65+j)}. ${o}</label>`).join('')}<div class="feedback" id="fb${i}"></div></div>`).join('')}
+function markQuiz(){let score=0;qs.forEach((q,i)=>{let v=document.querySelector(`input[name=q${i}]:checked`),ok=v&&+v.value===q.a;if(ok)score++;$('fb'+i).innerHTML=(ok?'<span class="good">Correct. </span>':'<span class="bad">Incorrect. Correct answer: '+String.fromCharCode(65+q.a)+'. </span>')+q.e});$('quizResult').style.display='block';$('quizResult').innerHTML=`<strong>Your score: ${score}/${qs.length}</strong>. Read the feedback below each question.`}
+function resetQuiz(){renderQuiz();$('quizResult').style.display='none'}
+renderQuiz();
+</script>
+</body></html>
