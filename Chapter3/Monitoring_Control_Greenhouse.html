@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitoring & Control Simulator | Greenhouse</title>
+<style>
+:root{--navy:#142640;--blue:#426bd5;--green:#169b70;--gold:#e9a52b;--red:#d6535b;--ink:#1e2b40;--muted:#68758a;--bg:#f3f6fb;--line:#dce3ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#142640,#285b61);color:#fff;padding:24px 18px}.wrap{max-width:1140px;margin:auto;padding:0 16px}
+h1{font-size:clamp(24px,4vw,34px);margin:0}header p{margin:4px 0;color:#dceeea}.tag{display:inline-block;border:1px solid #ffffff66;border-radius:20px;padding:3px 10px;font-size:12px;margin-top:8px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}button,select,input{font:inherit}button,select{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;color:var(--ink);cursor:pointer}button{font-weight:650}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9bb5ff;outline-offset:2px}
+nav button.active{background:#e8efff;border-color:#9bb1ef;color:#244a9b}.primary{background:var(--blue);border-color:var(--blue);color:white}.green{background:var(--green);border-color:var(--green);color:white}.gold{background:var(--gold);border-color:var(--gold);color:#302000}.red{background:var(--red);border-color:var(--red);color:white}
+.panel{display:none}.panel.active{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #2639560b}
+h2{font-size:22px;margin:0 0 8px}h3{font-size:17px;margin:0 0 6px}.muted{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:14px}
+.greenhouse{background:linear-gradient(#e8f6fb,#f3fbf4);border:1px solid #c9e2d8;border-radius:14px;padding:12px;min-height:310px}
+svg{width:100%;height:auto;display:block}.glass{fill:#e7f6fa;stroke:#6b9aab;stroke-width:4}.ground{fill:#b5d5a4}.plant{stroke:#27865c;stroke-width:7;stroke-linecap:round;fill:none}.leaf{fill:#4aa66f;stroke:#277c50;stroke-width:2}.heater{fill:#f4b24d;stroke:#a76c16;stroke-width:2}.fan{fill:#dce6f3;stroke:#56718e;stroke-width:2}.sensor{fill:#fff;stroke:#4e72bd;stroke-width:3}.air{stroke:#3e9dc1;stroke-width:3;stroke-dasharray:6 6;fill:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.field{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;margin:10px 0}.field input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--blue)}.field input[type=number]{width:95px;border:1px solid var(--line);border-radius:8px;padding:7px}
+.stat{background:#f0f4fa;border-radius:10px;padding:10px 12px;font-size:13px;min-width:112px}.stat strong{display:block;font-size:22px}.status{padding:11px;border-radius:10px;background:#f2f5fa;min-height:52px;font-size:14px}.pill{border-radius:20px;padding:4px 9px;font-size:12px;font-weight:700;background:#edf1f7}.on{background:#dff5e9;color:#08784c}.off{background:#f0f2f6;color:#667085}.warning{background:#fff2d9;color:#865600}
+.tip{background:#eef4ff;border-left:4px solid var(--blue);padding:11px 13px;border-radius:8px;margin:10px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}th,td{padding:9px;border:1px solid var(--line);text-align:left}th{background:#f0f3fa}
+.q{border:1px solid var(--line);border-radius:12px;padding:13px;margin:12px 0}.q p{font-weight:650;margin:0 0 8px}.q label{display:block;padding:4px 0;cursor:pointer}.feedback{font-size:14px;font-weight:650;margin-top:7px}.good{color:#07814e}.bad{color:#bd333e}
+.log{max-height:170px;overflow:auto;font-size:13px;background:#f8faff;border-radius:10px;padding:9px}.log div{padding:4px;border-bottom:1px solid #e8edf4}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.card{padding:14px}}
+@media print{nav,button{display:none!important}.panel{display:block!important}.card{box-shadow:none;break-inside:avoid}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>MONITORING & CONTROL SIMULATOR</h1><p>Automatic greenhouse temperature control · Cambridge AS & A Level Computer Science 9618</p><span class="tag">Interactive control system · Offline HTML</span></div></header>
+<main class="wrap">
+<nav><button class="active" data-tab="lab">1. Greenhouse Lab</button><button data-tab="system">2. How the system works</button><button data-tab="challenge">3. Control Challenge</button><button data-tab="exam">4. Exam Practice</button></nav>
+<section class="panel active" id="lab">
+<div class="card"><h2>Automatic greenhouse temperature control</h2><p class="muted">Change the outside temperature, target temperature and system mode. Watch the sensor provide feedback and the controller switch the heater or fan on and off.</p>
+<div class="grid">
+<div class="greenhouse">
+<svg viewBox="0 0 620 330" role="img" aria-label="Greenhouse illustration with temperature sensor, heater, fan and plants">
+<path d="M55 145 L310 35 L565 145 L565 285 L55 285 Z" class="glass"/>
+<path d="M55 145 L310 35 L565 145" fill="none" stroke="#6b9aab" stroke-width="5"/>
+<path d="M55 285 L565 285" stroke="#6b9aab" stroke-width="5"/>
+<path d="M85 278 Q110 250 130 278 M145 278 Q170 245 190 278 M215 278 Q240 245 260 278 M350 278 Q375 245 395 278 M420 278 Q445 245 465 278" class="plant"/>
+<path d="M130 254 Q100 230 108 210 Q132 214 130 254 M130 246 Q158 217 177 229 Q164 250 130 246 M240 255 Q216 226 226 205 Q250 218 240 255 M240 247 Q268 220 285 235 Q270 253 240 247 M390 255 Q365 225 378 205 Q401 219 390 255 M390 247 Q420 218 438 235 Q421 253 390 247" class="leaf"/>
+<rect x="90" y="170" width="58" height="38" rx="7" class="heater"/><path d="M103 178 q8 10 0 20 M119 178 q8 10 0 20 M135 178 q8 10 0 20" stroke="#a76c16" stroke-width="2" fill="none"/>
+<text x="119" y="225" text-anchor="middle" font-size="13" fill="#795514">HEATER</text>
+<circle cx="490" cy="185" r="28" class="fan"/><circle cx="490" cy="185" r="5" fill="#56718e"/><path id="fanBlades" d="M490 180 Q470 155 482 153 Q501 157 494 180 M495 185 Q520 166 522 180 Q519 198 495 190 M486 190 Q480 217 468 207 Q463 192 486 185" fill="#6e8eae" stroke="#56718e" stroke-width="1"/>
+<text x="490" y="229" text-anchor="middle" font-size="13" fill="#435a75">FAN</text>
+<rect x="294" y="130" width="32" height="48" rx="8" class="sensor"/><circle cx="310" cy="144" r="5" fill="#4e72bd"/><text x="310" y="198" text-anchor="middle" font-size="13" fill="#34518f">TEMP SENSOR</text>
+<path id="heatWaves" d="M160 165 Q150 150 160 137 M177 165 Q167 150 177 137" stroke="#e6a02b" stroke-width="3" fill="none" opacity="0"/>
+<path id="coolAir" d="M455 145 Q420 130 390 145 M455 160 Q420 145 390 160" class="air" opacity="0"/>
+<text x="310" y="315" text-anchor="middle" font-size="12" fill="#61738d">GREENHOUSE ENVIRONMENT · SIMPLIFIED MODEL</text>
+</svg>
+<div class="row"><span class="pill" id="heaterState">HEATER OFF</span><span class="pill" id="fanState">FAN OFF</span><span class="pill" id="modeState">AUTO MODE</span></div>
+</div>
+<div>
+<div class="card" style="margin:0 0 12px">
+<h3>Sensor & environment inputs</h3>
+<div class="field"><label for="outside">Outside temperature</label><strong id="outsideVal">10°C</strong><input id="outside" type="range" min="-5" max="35" value="10"></div>
+<div class="field"><label for="temp">Greenhouse temperature (sensor)</label><strong id="tempVal">18.0°C</strong><input id="temp" type="range" min="0" max="40" step="0.5" value="18"></div>
+<div class="field"><label for="target">Target temperature</label><strong id="targetVal">22°C</strong><input id="target" type="range" min="10" max="30" value="22"></div>
+<div class="field"><label for="threshold">Control tolerance (±)</label><strong id="thresholdVal">1°C</strong><input id="threshold" type="range" min="0" max="5" step="0.5" value="1"></div>
+<div class="row"><button class="primary" id="apply">Apply inputs</button><button id="reset">Reset experiment</button></div>
+</div>
+<div class="card" style="margin:12px 0 0">
+<h3>Control mode</h3>
+<div class="row"><button class="primary" id="autoMode">Automatic</button><button id="manualMode">Manual</button></div>
+<div id="manualControls" style="display:none;margin-top:10px"><div class="row"><button class="gold" id="manualHeat">Toggle heater</button><button class="primary" id="manualFan">Toggle fan</button></div><p class="small">In manual mode, the controller does not automatically switch outputs.</p></div>
+<div class="status" id="explain" style="margin-top:10px" aria-live="polite">The sensor measures the greenhouse temperature and sends the reading to the controller.</div>
+</div>
+</div></div>
+<div class="row" style="margin-top:12px"><div class="stat">Measured temperature<strong id="liveTemp">18.0°C</strong></div><div class="stat">Target temperature<strong id="liveTarget">22°C</strong></div><div class="stat">Controller output<strong id="output">Heater ON</strong></div><div class="stat">System status<strong id="systemStatus">Heating</strong></div></div>
+<div class="row" style="margin-top:12px"><button class="green" id="run">▶ Start simulation</button><button id="pause">Ⅱ Pause</button><button class="gold" id="step">Single time step</button><label class="small" for="rate">Simulation speed</label><input id="rate" type="range" min="1" max="5" value="3"></div>
+<div class="tip"><strong>Observe the feedback:</strong> When the measured temperature is below the target range, the heater should turn ON. When it rises above the target range, the heater turns OFF and the fan may turn ON to cool the greenhouse.</div>
+</div>
+<div class="card"><h2>System event log</h2><div class="log" id="log"><div>System ready. Set the target temperature and start the simulation.</div></div></div>
+</section>
+<section class="panel" id="system">
+<div class="card"><h2>Monitoring and control system: sequence</h2>
+<ol><li><strong>Input:</strong> A temperature sensor measures the current temperature inside the greenhouse.</li><li><strong>Process:</strong> The controller compares the measured temperature with the target (set point).</li><li><strong>Decision:</strong> If the temperature is too low, the controller switches the heater on. If it is too high, it switches the fan on.</li><li><strong>Output:</strong> The heater or fan changes the greenhouse temperature.</li><li><strong>Feedback:</strong> The sensor measures the new temperature and sends the reading back to the controller. The cycle repeats.</li></ol>
+<div class="tip"><strong>Key concept:</strong> This is a closed-loop control system because sensor feedback is used to adjust the output automatically.</div>
+<h3>Components and their roles</h3><table><tr><th>Component</th><th>Role</th></tr><tr><td>Temperature sensor</td><td>Measures the current temperature (input).</td></tr><tr><td>Controller / microprocessor</td><td>Processes the sensor reading and compares it with the target value.</td></tr><tr><td>Heater</td><td>Raises the greenhouse temperature (output / actuator).</td></tr><tr><td>Fan</td><td>Reduces the greenhouse temperature (output / actuator).</td></tr><tr><td>Feedback</td><td>Provides updated sensor readings so the controller can make further decisions.</td></tr></table>
+<h3>Open-loop vs closed-loop</h3><table><tr><th>Open-loop</th><th>Closed-loop</th></tr><tr><td>No feedback is used to adjust the output.</td><td>Sensor feedback is used to adjust the output.</td></tr><tr><td>Does not automatically correct for changes in conditions.</td><td>Can respond to changes and maintain the target more accurately.</td></tr></table>
+</div></section>
+<section class="panel" id="challenge">
+<div class="card"><h2>Control Challenge</h2><p class="muted">For each situation, predict which output the controller should activate. Use the set point and tolerance range.</p>
+<div id="challengeQuestion"></div><div class="row"><button class="primary" id="nextChallenge">Next situation</button><button id="restartChallenge">Restart</button></div>
+<div class="row" style="margin-top:10px"><div class="stat">Correct<strong id="challengeScore">0</strong></div><div class="stat">Attempted<strong id="challengeAttempts">0</strong></div></div>
+</div></section>
+<section class="panel" id="exam">
+<div class="card"><h2>Cambridge-style knowledge check</h2><p class="muted">Choose the best answer, then mark your work.</p><div id="quiz"></div><button class="primary" id="mark">Mark answers</button> <button id="retry">Try again</button><div class="tip" id="quizResult" style="display:none"></div></div>
+<div class="card"><h2>Written exam practice</h2><p><strong>Explain how a greenhouse can use a computer-based monitoring and control system to maintain a suitable temperature. (6 marks)</strong></p><textarea id="written" rows="5" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit" placeholder="A temperature sensor measures..."></textarea><div class="row" style="margin-top:8px"><button class="primary" id="modelBtn">Show model answer</button><button id="clear">Clear</button></div><div class="tip" id="model" style="display:none"><strong>Model answer:</strong><ol><li>A temperature sensor measures the temperature inside the greenhouse.</li><li>The sensor sends the reading to the controller / microprocessor.</li><li>The controller compares the reading with the target temperature.</li><li>If the temperature is below the lower limit, the controller switches the heater on.</li><li>If the temperature is above the upper limit, the controller switches the fan on.</li><li>The sensor measures the new temperature and sends feedback to the controller, which repeats the process.</li></ol></div></div>
+</section>
+<footer class="muted" style="padding:8px 4px 30px">Educational simulation. Temperature changes are illustrative and simplified; they are not a calibrated model of a real greenhouse or a safety-rated control system.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{stop();document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
+let temp=18,target=22,outside=10,tolerance=1,heater=false,fan=false,mode='auto',running=null,tick=0;
+function log(msg){let el=$('log'),d=document.createElement('div');d.textContent=`T${tick}: ${msg}`;el.prepend(d);while(el.children.length>24)el.removeChild(el.lastChild)}
+function control(){
+ if(mode==='auto'){
+  if(temp<target-tolerance){heater=true;fan=false}
+  else if(temp>target+tolerance){heater=false;fan=true}
+  else {heater=false;fan=false}
+ }
+ render();
+}
+function render(){
+ $('outsideVal').textContent=outside+'°C';$('tempVal').textContent=temp.toFixed(1)+'°C';$('targetVal').textContent=target+'°C';$('thresholdVal').textContent=tolerance+'°C';
+ $('liveTemp').textContent=temp.toFixed(1)+'°C';$('liveTarget').textContent=target+'°C';
+ $('heaterState').textContent='HEATER '+(heater?'ON':'OFF');$('heaterState').className='pill '+(heater?'on':'off');
+ $('fanState').textContent='FAN '+(fan?'ON':'OFF');$('fanState').className='pill '+(fan?'on':'off');
+ $('modeState').textContent=mode.toUpperCase()+' MODE';$('output').textContent=heater?'Heater ON':fan?'Fan ON':'Both OFF';
+ $('systemStatus').textContent=heater?'Heating':fan?'Cooling':'Within range';
+ $('manualControls').style.display=mode==='manual'?'block':'none';
+ $('heatWaves').setAttribute('opacity',heater?'1':'0');$('coolAir').setAttribute('opacity',fan?'1':'0');
+ $('fanBlades').style.transform=fan?'rotate(90deg)':'rotate(0deg)';$('fanBlades').style.transformOrigin='490px 185px';
+ $('explain').textContent=mode==='manual'?'Manual mode: the controller does not automatically change the heater or fan. You control the outputs.':heater?'Sensor reading is below the target range. Controller switches the heater ON.':fan?'Sensor reading is above the target range. Controller switches the fan ON.':'Sensor reading is within the target range. Heater and fan are OFF.';
+ $('autoMode').className=mode==='auto'?'primary':'';$('manualMode').className=mode==='manual'?'primary':'';
+}
+function readInputs(){outside=+$('outside').value;temp=+$('temp').value;target=+$('target').value;tolerance=+$('threshold').value;control();log(`Inputs applied: sensor ${temp.toFixed(1)}°C, target ${target}°C, outside ${outside}°C.`)}
+['outside','temp','target','threshold'].forEach(id=>$(id).oninput=()=>{if(id==='outside')outside=+$(id).value;if(id==='temp')temp=+$(id).value;if(id==='target')target=+$(id).value;if(id==='threshold')tolerance=+$(id).value;render()});
+$('apply').onclick=()=>{readInputs()};
+function stepTime(){
+ tick++;
+ if(mode==='auto')control();
+ // Simple illustrative thermal response
+ let change=(outside-temp)*0.025;
+ if(heater)change+=0.75;
+ if(fan)change-=0.8;
+ temp=Math.max(-5,Math.min(45,temp+change));
+ $('temp').value=temp;
+ control();
+ log(`Temperature ${temp.toFixed(1)}°C · ${heater?'heater ON':fan?'fan ON':'outputs OFF'}.`);
+}
+function start(){if(running)return;let delay=1800-(+$('rate').value-1)*300;running=setInterval(stepTime,delay);$('run').textContent='● Running'}
+function stop(){if(running){clearInterval(running);running=null}$('run').textContent='▶ Start simulation'}
+$('run').onclick=start;$('pause').onclick=stop;$('step').onclick=()=>{stop();stepTime()};
+$('rate').oninput=()=>{if(running){stop();start()}};
+$('autoMode').onclick=()=>{mode='auto';control();log('Automatic mode selected.');};
+$('manualMode').onclick=()=>{mode='manual';heater=false;fan=false;render();log('Manual mode selected.');};
+$('manualHeat').onclick=()=>{heater=!heater;if(heater)fan=false;render();log('Manual heater '+(heater?'ON':'OFF'));};
+$('manualFan').onclick=()=>{fan=!fan;if(fan)heater=false;render();log('Manual fan '+(fan?'ON':'OFF'));};
+$('reset').onclick=()=>{stop();temp=18;target=22;outside=10;tolerance=1;heater=false;fan=false;mode='auto';tick=0;['outside','temp','target','threshold'].forEach((id,i)=>$(id).value=[10,18,22,1][i]);$('log').innerHTML='<div>Experiment reset. Ready.</div>';control()};
+control();
+// challenge
+const cases=[
+{t:16,target:22,tol:1,a:'Heater ON',why:'16°C is below the lower limit of 21°C, so the heater should turn on.'},
+{t:27,target:22,tol:1,a:'Fan ON',why:'27°C is above the upper limit of 23°C, so the fan should turn on.'},
+{t:22,target:22,tol:1,a:'Both OFF',why:'22°C is within the target range, so neither output is needed.'},
+{t:20,target:24,tol:2,a:'Heater ON',why:'20°C is below the lower limit of 22°C, so the heater should turn on.'},
+{t:29,target:25,tol:2,a:'Fan ON',why:'29°C is above the upper limit of 27°C, so the fan should turn on.'}
+];let ci=0,cs=0,ca=0;
+function drawChallenge(){let c=cases[ci];$('challengeQuestion').innerHTML=`<div class="q"><span class="pill">Situation ${ci+1} of ${cases.length}</span><p style="margin-top:9px">Measured temperature: <strong>${c.t}°C</strong> · Target: <strong>${c.target}°C</strong> · Tolerance: <strong>±${c.tol}°C</strong></p><p>Which output should the controller activate?</p><div class="row"><button onclick="answerChallenge('Heater ON')">Heater ON</button><button onclick="answerChallenge('Fan ON')">Fan ON</button><button onclick="answerChallenge('Both OFF')">Both OFF</button></div><div id="cf" class="feedback"></div></div>`}
+function answerChallenge(a){let f=$('cf');if(f.dataset.done)return;ca++;let c=cases[ci];if(a===c.a){cs++;f.innerHTML='<span class="good">Correct. </span>'+c.why}else f.innerHTML='<span class="bad">Not quite. Correct answer: '+c.a+'. </span>'+c.why;f.dataset.done='1';$('challengeScore').textContent=cs;$('challengeAttempts').textContent=ca}
+$('nextChallenge').onclick=()=>{ci=(ci+1)%cases.length;drawChallenge()};$('restartChallenge').onclick=()=>{ci=cs=ca=0;$('challengeScore').textContent='0';$('challengeAttempts').textContent='0';drawChallenge()};drawChallenge();
+// quiz
+const qs=[
+{q:'Which component measures the greenhouse temperature?',o:['Heater','Temperature sensor','Fan'],a:1,e:'The temperature sensor measures the current temperature.'},
+{q:'What does the controller compare the sensor reading with?',o:['Target temperature / set point','Outside humidity only','Fan speed'],a:0,e:'The controller compares the measured value with the target temperature.'},
+{q:'What is the correct action if the temperature is too low?',o:['Switch the fan on','Switch the heater on','Switch all sensors off'],a:1,e:'The heater raises the temperature when it is below the required range.'},
+{q:'Why is feedback used in a closed-loop system?',o:['To provide updated readings so output can be adjusted','To store the greenhouse design','To stop the sensor measuring'],a:0,e:'Feedback gives the controller updated measurements so it can adjust the outputs.'},
+{q:'Which is an output device in this greenhouse system?',o:['Temperature sensor','Target value','Heater'],a:2,e:'The heater is an actuator/output device controlled by the controller.'},
+{q:'What makes this an example of closed-loop control?',o:['It uses sensor feedback to control the temperature','It operates only once','It has no sensor'],a:0,e:'The sensor repeatedly measures the result and feeds it back to the controller.'}
+];
+function renderQuiz(){$('quiz').innerHTML=qs.map((q,i)=>`<div class="q"><p>${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${String.fromCharCode(65+j)}. ${o}</label>`).join('')}<div class="feedback" id="fb${i}"></div></div>`).join('')}
+$('mark').onclick=()=>{let score=0;qs.forEach((q,i)=>{let v=document.querySelector(`input[name=q${i}]:checked`),ok=v&&+v.value===q.a;if(ok)score++;$('fb'+i).innerHTML=(ok?'<span class="good">Correct. </span>':'<span class="bad">Incorrect. </span>')+q.e});$('quizResult').style.display='block';$('quizResult').innerHTML=`<strong>Score: ${score}/${qs.length}</strong> — Review the feedback below each question.`};
+$('retry').onclick=()=>{renderQuiz();$('quizResult').style.display='none'};
+$('modelBtn').onclick=()=>{$('model').style.display=$('model').style.display==='none'?'block':'none'};$('clear').onclick=()=>{$('written').value='';$('model').style.display='none'};
+renderQuiz();
+</script></body></html>
